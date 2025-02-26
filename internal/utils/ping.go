@@ -19,6 +19,11 @@ func Ping(target string, sleep int, repeat int) error {
 		return fmt.Errorf("unsupported operating system: %s", platform)
 	}
 
+	// Inform user if it's an infinite ping
+	if repeat == 0 {
+		fmt.Println("Pinging indefinitely. Press CTRL+C to stop.")
+	}
+
 	// Run ping command specified number of times, or indefinitely
 	for i := 0; repeat == 0 || i < repeat; i++ {
 		// Recreate the command each loop
@@ -56,10 +61,8 @@ func Ping(target string, sleep int, repeat int) error {
 		}
 	}
 
-	// Inform user if it's an infinite ping
+	// Block indefinitely if repeat is 0
 	if repeat == 0 {
-		fmt.Println("Pinging indefinitely. Press CTRL+C to stop.")
-		// Block forever
 		select {}
 	}
 
