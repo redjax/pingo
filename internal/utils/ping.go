@@ -1,0 +1,67 @@
+package utils
+
+import (
+	"fmt"
+	"os/exec"
+	"time"
+)
+
+func Ping(target string, sleep int, repeat int) error {
+	platform := GetOS()
+
+	var cmd *exec.Cmd
+
+	if platform == "windows" {
+		cmd = exec.Command("ping", target, "-n", "1")
+	} else if platform == "linux" {
+		cmd = exec.Command("ping", "-c", "1", target)
+	} else {
+		return fmt.Errorf("unsupported operating system: %s", platform)
+	}
+
+	// Run ping command specified number of times, or indefinitely
+	for i := 0; repeat == 0 || i < repeat; i++ {
+		// Recreate the command each loop
+		cmd = exec.Command(cmd.Path, cmd.Args[1:]...)
+
+		if repeat > 0 {
+			fmt.Printf("Pinging %s ... (Attempt %d)\n", target, i+1)
+		} else {
+			fmt.Printf("Pinging %s ...\n", target)
+		}
+
+		// Get output and error from running ping command
+		output, err := cmd.CombinedOutput()
+
+		// Analyze the output
+		if err != nil {
+			return fmt.Errorf("error pinging %s: %v", target, err)
+		}
+
+		// Parse output using the helper function
+		success, parseErr := ParsePingOutput(output, platform)
+		if parseErr != nil {
+			return fmt.Errorf("error parsing ping output: %v", parseErr)
+		}
+
+		if success {
+			fmt.Printf("Ping to %s succeeded\n", target)
+		} else {
+			fmt.Printf("Ping to %s failed\n", target)
+		}
+
+		// Sleep between pings
+		if sleep > 0 {
+			time.Sleep(time.Duration(sleep) * time.Second)
+		}
+	}
+
+	// Inform user if it's an infinite ping
+	if repeat == 0 {
+		fmt.Println("Pinging indefinitely. Press CTRL+C to stop.")
+		// Block forever
+		select {}
+	}
+
+	return nil
+}
