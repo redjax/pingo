@@ -6,12 +6,12 @@ import (
 	"os"
 	"os/exec"
 	"runtime"
+	"strings"
 	"time"
 )
 
 func ping(target string, sleep int, repeat int) {
 	var cmd *exec.Cmd
-	var err error
 
 	// Determine the operating system and set up the ping command accordingly
 	if runtime.GOOS == "windows" {
@@ -38,10 +38,33 @@ func ping(target string, sleep int, repeat int) {
 			fmt.Printf("Pinging %s...\n", target)
 		}
 
-		err = cmd.Run()
+		// Get the output and error from running the ping command
+		output, err := cmd.CombinedOutput()
+
+		// Analyze the output based on the platform
 		if err != nil {
 			fmt.Printf("Error pinging %s: %v\n", target, err)
 			return
+		}
+
+		// Determine if the ping was successful based on the output
+		success := false
+		if runtime.GOOS == "windows" {
+			// On Windows, successful ping contains "Reply from"
+			if strings.Contains(string(output), "Reply from") {
+				success = true
+			}
+		} else if runtime.GOOS == "linux" {
+			// On Linux, successful ping contains "bytes from"
+			if strings.Contains(string(output), "bytes from") {
+				success = true
+			}
+		}
+
+		if success {
+			fmt.Printf("[SUCCESS] - %s responded\n", target)
+		} else {
+			fmt.Printf("[FAILURE] - %s did not respond\n", target)
 		}
 
 		// Sleep before the next ping
