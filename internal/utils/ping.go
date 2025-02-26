@@ -25,7 +25,7 @@ func Ping(target string, sleep int, repeat int) error {
 		cmd = exec.Command(cmd.Path, cmd.Args[1:]...)
 
 		if repeat > 0 {
-			fmt.Printf("Pinging %s ... (Attempt %d)\n", target, i+1)
+			fmt.Printf("[%d/%d] Pinging %s ... \n", i+1, repeat, target)
 		} else {
 			fmt.Printf("Pinging %s ...\n", target)
 		}

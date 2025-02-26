@@ -34,7 +34,7 @@ func NewPingCmd() *cobra.Command {
 
 	// Define flags
 	cmd.Flags().StringVarP(&target, "target", "t", "", "Target FQDN or IP address")
-	cmd.Flags().IntVarP(&sleep, "sleep", "s", 1, "Time in seconds to wait between pings")
+	cmd.Flags().IntVarP(&sleep, "sleep", "s", 3, "Time in seconds to wait between pings")
 	cmd.Flags().IntVarP(&repeat, "repeat", "r", 0, "Number of times to ping (0 for infinite)")
 
 	return cmd
