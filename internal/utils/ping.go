@@ -45,9 +45,9 @@ func Ping(target string, sleep int, repeat int) error {
 		}
 
 		if success {
-			fmt.Printf("Ping to %s succeeded\n", target)
+			fmt.Printf("[SUCCESS] %s responded\n", target)
 		} else {
-			fmt.Printf("Ping to %s failed\n", target)
+			fmt.Printf("[FAILURE] %s did not respond\n", target)
 		}
 
 		// Sleep between pings
