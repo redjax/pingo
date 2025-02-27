@@ -12,7 +12,7 @@ import (
 func NewPingCmd() *cobra.Command {
 	var target string
 	var repeat int
-	var interval time.Duration
+	var sleep time.Duration
 
 	cmd := &cobra.Command{
 		Use:   "start",
@@ -30,7 +30,7 @@ func NewPingCmd() *cobra.Command {
 
 				// Sleep between pings unless it's the last one
 				if i < repeat {
-					time.Sleep(interval)
+					time.Sleep(sleep)
 				}
 			}
 
@@ -40,7 +40,7 @@ func NewPingCmd() *cobra.Command {
 
 	cmd.Flags().StringVarP(&target, "target", "t", "", "Target FQDN or IP address")
 	cmd.Flags().IntVarP(&repeat, "repeat", "r", 5, "Number of times to ping (default: 5)")
-	cmd.Flags().DurationVarP(&interval, "interval", "i", 2*time.Second, "Time interval between pings (e.g., 1s, 500ms)")
+	cmd.Flags().DurationVarP(&sleep, "sleep", "s", 2*time.Second, "Time (in seconds) between pings (e.g., 1s, 500ms)")
 
 	return cmd
 }
