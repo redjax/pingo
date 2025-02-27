@@ -55,7 +55,7 @@ $BuildOutput = Join-Path -Path $BuildOutputDir -ChildPath $BinName
 Write-Debug "Build output: $BuildOutput"
 
 Write-Host "Building $($BuildTarget), outputting to $($BuildOutput)" -ForegroundColor Cyan
-Write-Informationn "-- [ Build start"
+Write-Information "-- [ Build start"
 try {
     go build -o $BuildOutput $BuildTarget
     Write-Host "Build successful" -ForegroundColor Green
