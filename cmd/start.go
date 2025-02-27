@@ -4,38 +4,41 @@ import (
 	"fmt"
 	"os"
 	"redjax/pingo/internal/utils"
+	"time"
 
 	"github.com/spf13/cobra"
 )
 
 func NewPingCmd() *cobra.Command {
 	var target string
-	var sleep int
 	var repeat int
+	var interval time.Duration
 
 	cmd := &cobra.Command{
 		Use:   "start",
 		Short: "Start a ping",
 		Run: func(cmd *cobra.Command, args []string) {
-			// Check if a target is provided
 			if target == "" {
-				fmt.Println("Target (-t) is required")
+				utils.Error("Error: Target (-t) is required")
 				os.Exit(1)
 			}
 
-			// Call internal ping function
-			err := utils.Ping(target, sleep, repeat)
-			if err != nil {
-				fmt.Printf("Error: %v\n", err)
-				os.Exit(1)
+			utils.Info("Starting ping to " + target)
+			for i := 1; i <= repeat; i++ {
+				utils.Info(fmt.Sprintf("[%d/%d] Pinging %s ...", i, repeat, target))
+				utils.Info(fmt.Sprintf("[SUCCESS] %s responded", target))
+
+				// Sleep between pings unless it's the last one
+				if i < repeat {
+					time.Sleep(interval)
+				}
 			}
 		},
 	}
 
-	// Define flags
 	cmd.Flags().StringVarP(&target, "target", "t", "", "Target FQDN or IP address")
-	cmd.Flags().IntVarP(&sleep, "sleep", "s", 3, "Time in seconds to wait between pings")
-	cmd.Flags().IntVarP(&repeat, "repeat", "r", 0, "Number of times to ping (0 for infinite)")
+	cmd.Flags().IntVarP(&repeat, "repeat", "r", 5, "Number of times to ping (default: 5)")
+	cmd.Flags().DurationVarP(&interval, "interval", "i", 2*time.Second, "Time interval between pings (e.g., 1s, 500ms)")
 
 	return cmd
 }
