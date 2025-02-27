@@ -1,7 +1,7 @@
 package cmd
 
 import (
-	"fmt"
+	"log"
 	"os"
 	"redjax/pingo/internal/utils"
 
@@ -19,14 +19,14 @@ func NewPingCmd() *cobra.Command {
 		Run: func(cmd *cobra.Command, args []string) {
 			// Check if a target is provided
 			if target == "" {
-				fmt.Println("Target (-t) is required")
+				log.Println("Error: Target (-t) is required")
 				os.Exit(1)
 			}
 
 			// Call internal ping function
 			err := utils.Ping(target, sleep, repeat)
 			if err != nil {
-				fmt.Printf("Error: %v\n", err)
+				log.Printf("Error: %v\n", err)
 				os.Exit(1)
 			}
 		},

@@ -2,6 +2,7 @@ package utils
 
 import (
 	"fmt"
+	"log"
 	"os/exec"
 	"time"
 )
@@ -21,7 +22,7 @@ func Ping(target string, sleep int, repeat int) error {
 
 	// Inform user if it's an infinite ping
 	if repeat == 0 {
-		fmt.Println("Pinging indefinitely. Press CTRL+C to stop.")
+		log.Println("Pinging indefinitely. Press CTRL+C to stop.")
 	}
 
 	// Run ping command specified number of times, or indefinitely
@@ -30,9 +31,9 @@ func Ping(target string, sleep int, repeat int) error {
 		cmd = exec.Command(cmd.Path, cmd.Args[1:]...)
 
 		if repeat > 0 {
-			fmt.Printf("[%d/%d] Pinging %s ... \n", i+1, repeat, target)
+			log.Printf("[%d/%d] Pinging %s ... \n", i+1, repeat, target)
 		} else {
-			fmt.Printf("Pinging %s ...\n", target)
+			log.Printf("Pinging %s ...\n", target)
 		}
 
 		// Get output and error from running ping command
@@ -50,9 +51,9 @@ func Ping(target string, sleep int, repeat int) error {
 		}
 
 		if success {
-			fmt.Printf("[SUCCESS] %s responded\n", target)
+			log.Printf("[SUCCESS] %s responded\n", target)
 		} else {
-			fmt.Printf("[FAILURE] %s did not respond\n", target)
+			log.Printf("[FAILURE] %s did not respond\n", target)
 		}
 
 		// Sleep between pings

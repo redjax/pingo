@@ -19,7 +19,7 @@ func ParsePingOutput(output []byte, platform string) (bool, error) {
 			success = true
 		}
 	} else {
-		return false, fmt.Errorf("Unsupported operating system: %s", platform)
+		return false, fmt.Errorf("unsupported operating system: %s", platform)
 	}
 
 	return success, nil

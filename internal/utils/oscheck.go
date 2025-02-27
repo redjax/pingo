@@ -1,6 +1,8 @@
 package utils
 
-import "runtime"
+import (
+	"runtime"
+)
 
 func GetOS() string {
 	return runtime.GOOS

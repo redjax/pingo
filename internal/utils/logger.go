@@ -6,31 +6,38 @@ import (
 	"os"
 )
 
-var Logger = log.New(os.Stdout, "", log.LstdFlags)
+var logFileHandle *os.File
 
+// InitLogger configures logging based on debug mode and optional log file.
 func InitLogger(debug bool, logFile string) {
-	if debug {
-		// Add a timestamp and file:lineno to log messages
-		Logger.SetFlags(log.LstdFlags | log.Lshortfile)
-	} else {
-		Logger.SetFlags(log.LstdFlags)
-	}
+	var logOutput io.Writer = os.Stdout // Default to stdout
 
-	var writers []io.Writer
-	writers = append(writers, os.Stdout)
-
-	// If logFile is provided, redirect logs to a file
+	// If a log file is specified, open it
 	if logFile != "" {
-		file, err := os.OpenFile(logFile, os.O_CREATE|os.O_WRONLY|os.O_APPEND, 0666)
+		f, err := os.OpenFile(logFile, os.O_CREATE|os.O_WRONLY|os.O_APPEND, 0644)
 		if err != nil {
 			log.Fatalf("Failed to open log file: %v", err)
 		}
-
-		// Add file logging
-		writers = append(writers, file)
+		logFileHandle = f
+		logOutput = io.MultiWriter(os.Stdout, f) // Log to both stdout and file
 	}
 
-	// Log to both stdout and file if file logging is enabled
-	multiWriter := io.MultiWriter(writers...)
-	Logger.SetOutput(multiWriter)
+	// Set the log output and format
+	log.SetOutput(logOutput)
+	log.SetFlags(log.Ldate | log.Ltime | log.Lshortfile) // Format: [DATE TIME FILE:LINE]
+
+	// Print startup message
+	log.Println("Logger initialized - Debug mode:", debug)
+
+	// Debug mode adds filename + line number details
+	if debug {
+		log.SetFlags(log.Ldate | log.Ltime | log.Lshortfile | log.Lmicroseconds)
+	}
+}
+
+// CloseLogger cleans up the log file handle
+func CloseLogger() {
+	if logFileHandle != nil {
+		logFileHandle.Close()
+	}
 }
