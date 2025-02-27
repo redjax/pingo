@@ -1,43 +1,64 @@
 package utils
 
 import (
+	"fmt"
 	"io"
 	"log"
 	"os"
 )
 
-var logFileHandle *os.File
+var (
+	debugMode bool
+	logFile   *os.File
+	logger    *log.Logger
+)
 
-// InitLogger configures logging based on debug mode and optional log file.
-func InitLogger(debug bool, logFile string) {
-	var logOutput io.Writer = os.Stdout // Default to stdout
+// InitLogger initializes the logger
+func InitLogger(debug bool, logFilePath string) {
+	debugMode = debug
 
-	// If a log file is specified, open it
-	if logFile != "" {
-		f, err := os.OpenFile(logFile, os.O_CREATE|os.O_WRONLY|os.O_APPEND, 0644)
-		if err != nil {
-			log.Fatalf("Failed to open log file: %v", err)
-		}
-		logFileHandle = f
-		logOutput = io.MultiWriter(os.Stdout, f) // Log to both stdout and file
+	// Close the previous log file if it exists
+	if logFile != nil {
+		logFile.Close()
 	}
 
-	// Set the log output and format
-	log.SetOutput(logOutput)
-	log.SetFlags(log.Ldate | log.Ltime | log.Lshortfile) // Format: [DATE TIME FILE:LINE]
+	var err error
+	if logFilePath != "" {
+		logFile, err = os.OpenFile(logFilePath, os.O_CREATE|os.O_WRONLY|os.O_APPEND, 0644)
+		if err != nil {
+			fmt.Println("Error opening log file:", err)
+			os.Exit(1)
+		}
+	}
 
-	// Print startup message
-	log.Println("Logger initialized - Debug mode:", debug)
+	// Default output: only stdout
+	outputs := []io.Writer{os.Stdout}
 
-	// Debug mode adds filename + line number details
-	if debug {
-		log.SetFlags(log.Ldate | log.Ltime | log.Lshortfile | log.Lmicroseconds)
+	// If logging to a file, append it to outputs
+	if logFilePath != "" {
+		outputs = append(outputs, logFile)
+	}
+
+	// Combine outputs and apply only **one** log writer
+	multiWriter := io.MultiWriter(outputs...)
+	logger = log.New(multiWriter, "", log.LstdFlags|log.Lshortfile)
+
+	logger.Println("Logger initialized - Debug mode:", debugMode)
+}
+
+// Info logs an informational message
+func Info(msg string) {
+	logger.Println("[INFO]", msg)
+}
+
+// Debug logs a debug message if debug mode is enabled
+func Debug(msg string) {
+	if debugMode {
+		logger.Println("[DEBUG]", msg)
 	}
 }
 
-// CloseLogger cleans up the log file handle
-func CloseLogger() {
-	if logFileHandle != nil {
-		logFileHandle.Close()
-	}
+// Error logs an error message
+func Error(msg string) {
+	logger.Println("[ERROR]", msg)
 }
