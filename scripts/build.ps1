@@ -26,7 +26,7 @@
 #>
 Param(
     [Parameter(Mandatory = $false, HelpMessage = "The name of your executable, i.e. ./`$BinName.")]
-    $BinName = "gdir", ## Change this value for each new project
+    $BinName = "pingo.exe", ## Change this value for each new project
     [Parameter(Mandatory = $false, HelpMessage = "The OS to build for. Full ist available at https://github.com/golang/go/blob/master/src/internal/syslist/syslist.go")]
     $BuildOS = "windows",
     [Parameter(Mandatory = $false, HelpMessage = "The CPU architecture to build for. A full list does not seem to be available, but more info in this Gist: https://gist.github.com/asukakenji/f15ba7e588ac42795f421b48b8aede63")]
