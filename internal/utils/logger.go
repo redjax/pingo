@@ -31,43 +31,41 @@ func InitLogger(debug bool, logFilePath string) {
 		}
 	}
 
-	// Create a file logger (always includes file:line details)
-	if logFile != nil {
-		fileLogger = log.New(logFile, "", log.LstdFlags|log.Lshortfile)
-	}
-
-	// Create a standard output logger (no file:line unless debug)
+	// Ensure stdLogger and fileLogger are always initialized
 	if debugMode {
 		stdLogger = log.New(os.Stdout, "", log.LstdFlags|log.Lshortfile)
 	} else {
 		stdLogger = log.New(os.Stdout, "", log.LstdFlags)
 	}
 
-	stdLogger.Println("Logger initialized - Debug mode:", debugMode)
+	if logFile != nil {
+		fileLogger = log.New(logFile, "", log.LstdFlags|log.Lshortfile)
+	}
+}
+
+// Safe log function to avoid nil dereference
+func logMessage(logger *log.Logger, level, msg string) {
+	if logger != nil {
+		logger.Println(level, msg)
+	}
 }
 
 // Info logs an informational message
 func Info(msg string) {
-	stdLogger.Println("[INFO]", msg)
-	if logFile != nil {
-		fileLogger.Println("[INFO]", msg)
-	}
+	logMessage(stdLogger, "[INFO]", msg)
+	logMessage(fileLogger, "[INFO]", msg)
 }
 
 // Debug logs a debug message only if debug mode is enabled
 func Debug(msg string) {
 	if debugMode {
-		stdLogger.Println("[DEBUG]", msg)
+		logMessage(stdLogger, "[DEBUG]", msg)
 	}
-	if logFile != nil {
-		fileLogger.Println("[DEBUG]", msg)
-	}
+	logMessage(fileLogger, "[DEBUG]", msg)
 }
 
 // Error logs an error message
 func Error(msg string) {
-	stdLogger.Println("[ERROR]", msg)
-	if logFile != nil {
-		fileLogger.Println("[ERROR]", msg)
-	}
+	logMessage(stdLogger, "[ERROR]", msg)
+	logMessage(fileLogger, "[ERROR]", msg)
 }

@@ -18,10 +18,6 @@ func NewRootCmd() *cobra.Command {
 	rootCmd := &cobra.Command{
 		Use:   "pingo",
 		Short: "Ping a target repeatedly",
-		PersistentPreRun: func(cmd *cobra.Command, args []string) {
-			// Initialize logging
-			utils.InitLogger(debug, logFile)
-		},
 		Run: func(cmd *cobra.Command, args []string) {
 			fmt.Println("Use 'pingo --help' for more information & available commands.")
 		},
@@ -38,11 +34,13 @@ func NewRootCmd() *cobra.Command {
 }
 
 func main() {
-	if err := NewRootCmd().Execute(); err != nil {
+	// Initialize logging
+	utils.InitLogger(debug, logFile)
+
+	rootCmd := NewRootCmd()
+	if err := rootCmd.Execute(); err != nil {
 		fmt.Println(err)
 		os.Exit(1)
 	}
-
-	utils.Info("Finished pinging.")
 	os.Exit(0)
 }

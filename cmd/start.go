@@ -33,6 +33,8 @@ func NewPingCmd() *cobra.Command {
 					time.Sleep(interval)
 				}
 			}
+
+			utils.Info("Finished pinging.")
 		},
 	}
 
