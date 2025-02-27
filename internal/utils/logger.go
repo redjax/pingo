@@ -2,22 +2,22 @@ package utils
 
 import (
 	"fmt"
-	"io"
 	"log"
 	"os"
 )
 
 var (
-	debugMode bool
-	logFile   *os.File
-	logger    *log.Logger
+	debugMode  bool
+	logFile    *os.File
+	stdLogger  *log.Logger
+	fileLogger *log.Logger
 )
 
-// InitLogger initializes the logger
+// InitLogger initializes separate loggers for stdout and file
 func InitLogger(debug bool, logFilePath string) {
 	debugMode = debug
 
-	// Close the previous log file if it exists
+	// Close any previously opened log file
 	if logFile != nil {
 		logFile.Close()
 	}
@@ -31,34 +31,43 @@ func InitLogger(debug bool, logFilePath string) {
 		}
 	}
 
-	// Default output: only stdout
-	outputs := []io.Writer{os.Stdout}
-
-	// If logging to a file, append it to outputs
-	if logFilePath != "" {
-		outputs = append(outputs, logFile)
+	// Create a file logger (always includes file:line details)
+	if logFile != nil {
+		fileLogger = log.New(logFile, "", log.LstdFlags|log.Lshortfile)
 	}
 
-	// Combine outputs and apply only **one** log writer
-	multiWriter := io.MultiWriter(outputs...)
-	logger = log.New(multiWriter, "", log.LstdFlags|log.Lshortfile)
+	// Create a standard output logger (no file:line unless debug)
+	if debugMode {
+		stdLogger = log.New(os.Stdout, "", log.LstdFlags|log.Lshortfile)
+	} else {
+		stdLogger = log.New(os.Stdout, "", log.LstdFlags)
+	}
 
-	logger.Println("Logger initialized - Debug mode:", debugMode)
+	stdLogger.Println("Logger initialized - Debug mode:", debugMode)
 }
 
 // Info logs an informational message
 func Info(msg string) {
-	logger.Println("[INFO]", msg)
+	stdLogger.Println("[INFO]", msg)
+	if logFile != nil {
+		fileLogger.Println("[INFO]", msg)
+	}
 }
 
-// Debug logs a debug message if debug mode is enabled
+// Debug logs a debug message only if debug mode is enabled
 func Debug(msg string) {
 	if debugMode {
-		logger.Println("[DEBUG]", msg)
+		stdLogger.Println("[DEBUG]", msg)
+	}
+	if logFile != nil {
+		fileLogger.Println("[DEBUG]", msg)
 	}
 }
 
 // Error logs an error message
 func Error(msg string) {
-	logger.Println("[ERROR]", msg)
+	stdLogger.Println("[ERROR]", msg)
+	if logFile != nil {
+		fileLogger.Println("[ERROR]", msg)
+	}
 }
